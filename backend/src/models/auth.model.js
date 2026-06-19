@@ -13,11 +13,15 @@ const authModelSchema = new mongoose.Schema({
     },
     password:{
         type:String,
-        required:[true,'Password is required']
+        required:[true,'Password is required'],
+        select:false
     }
-})
+},{
+    timestamps:true
+    }
+);
 
-const authModel = mongoose.model('auth',authModelSchema);
+const authModel = mongoose.model('user',authModelSchema);
 
 module.exports = authModel;
 

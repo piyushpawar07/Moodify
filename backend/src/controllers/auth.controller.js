@@ -2,7 +2,8 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const authModel = require('../models/auth.model');
 const { getMaxListeners } = require('../app');
-
+const blacklistmodel = require('../models/blacklist.model');
+const redis = require('../config/cache')
 
 async function authRegister(req,res){
     const {username,email,password} = req.body;
@@ -53,7 +54,7 @@ async function authRegister(req,res){
 async function authLogin(req,res){
     const {email,password} = req.body;
 
-    const user = await authModel.findOne({email:email});
+    const user = await authModel.findOne({email:email}).select('+password');
 
     if(!user){
         return res.status(400).json({
@@ -97,7 +98,46 @@ async function authLogin(req,res){
 
 }
 
+async function getMe(req,res){
+    const user  = await authModel.findById(req.user.id);
+
+    if(!user){
+        return res.status(404).json({
+            message:"User not found"
+        })
+    }
+
+    res.status(200).json({
+        message:"User fetched successfully",
+        user: user
+        }
+    );
+
+}
+
+async function logout(req,res){
+    const token = req.cookies.token;
+
+    if(!token){
+        return res.status(400).json({
+            message:"User is not logged in"
+        })
+    }
+    res.clearCookie('token');
+
+    // token is blacklisted in redis instead of mongodb
+        // const blacklistedToken = new blacklistmodel({token: token});
+        // await blacklistedToken.save();
+    redis.set(token,Date.now().toString(),"EX",60*60)
+
+    res.status(200).json({
+        message:"User logged out successfully"
+    });
+}
+
 module.exports = {
     authRegister,
-    authLogin
+    authLogin,
+    getMe,
+    logout
 }

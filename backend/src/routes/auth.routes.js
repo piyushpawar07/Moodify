@@ -6,6 +6,6 @@ const authUser = require('../middlewares/identifyUser');
 authRouter.post('/register',authController.authRegister); 
 authRouter.post('/login',authController.authLogin);
 authRouter.get('/getMe',authUser,authController.getMe);
-authRouter.post('/logout',authController.logout);
+authRouter.get('/logout',authController.logout);
 
 module.exports = authRouter;

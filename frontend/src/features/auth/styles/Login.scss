@@ -1,0 +1,106 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #121212;
+  padding: 20px;
+
+  .form-container {
+    width: 100%;
+    max-width: 400px;
+    background: #1e1e1e;
+    padding: 40px 30px;
+    border-radius: 12px;
+    border: 1px solid #2d2d2d;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        label {
+          color: #d1d5db;
+          font-size: 0.95rem;
+          font-weight: 500;
+        }
+
+        input {
+          padding: 12px 14px;
+          font-size: 1rem;
+          color: #ffffff;
+          background: #2b2b2b;
+          border: 1px solid #3a3a3a;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+
+          &::placeholder {
+            color: #8b8b8b;
+          }
+
+          &:focus {
+            outline: none;
+            border-color: #0095f6;
+            box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.25);
+          }
+        }
+      }
+
+      button {
+        margin-top: 10px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #0095f6, #0066ff);
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(0, 149, 246, 0.35);
+        }
+
+        &:active {
+          transform: scale(0.98);
+        }
+
+        &:disabled {
+          background: #555;
+          cursor: not-allowed;
+          box-shadow: none;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 15px;
+
+    .form-container {
+      padding: 30px 20px;
+
+      h1 {
+        font-size: 1.7rem;
+      }
+    }
+  }
+}

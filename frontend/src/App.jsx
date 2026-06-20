@@ -1,9 +1,13 @@
-
-import FaceExpression from './features/Expressions/components/FaceExpression'
+import { RouterProvider } from "react-router";
+import {router} from "../src/app.routes";
+import '../src/features/shared/styles/global.scss';
+import { AuthProvider } from "./features/auth/auth.provider";
 
 const App = () => {
   return (
-    <FaceExpression />
+    <AuthProvider>
+       <RouterProvider router = {router}> </RouterProvider>
+    </AuthProvider>
   )
 }
 

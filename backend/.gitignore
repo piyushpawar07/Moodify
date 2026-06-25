@@ -26,3 +26,6 @@ coverage/
 # Build files
 dist/
 build/
+
+frontend flow.md/
+frontend flow.txt/

@@ -1,78 +1,104 @@
 import { useEffect, useRef, useState } from "react";
-import {initializeFaceLandmarker,startCamera,detectFace} from '../utils/utils';
-  
 
+import {
+  initializeFaceLandmarker,
+  startCamera,
+  detectFace,
+} from "../utils/utils";
 
+import { useSong } from "../../home/hooks/useSong";
 
 export default function FaceExpression() {
   const videoRef = useRef(null);
   const faceLandmarkerRef = useRef(null);
 
   const [expression, setExpression] = useState("");
-  const [emoji, setEmoji] = useState("");
+
+  const { handleGetSong } = useSong();
 
   useEffect(() => {
-     
-     const init = async () => {
-        await initializeFaceLandmarker(faceLandmarkerRef);
-        await startCamera(videoRef);
-    };
+    const video = videoRef.current;
+    // Start camera immediately so user doesn't wait for ML model to download
+    startCamera(videoRef);
+    // Initialize ML model in background
+    initializeFaceLandmarker(faceLandmarkerRef);
 
-    init();
+    return () => {
+      if (video && video.srcObject) {
+        const stream = video.srcObject;
+        stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+      }
+    };
   }, []);
 
-  
+  const handleDetect = async () => {
+    const mood = await detectFace(
+      videoRef,
+      faceLandmarkerRef,
+      setExpression
+    );
+
+    if (mood) {
+      await handleGetSong({ mood });
+    }
+  };
 
   return (
     <div
       style={{
-        textAlign: "center",
-        marginTop: "20px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        height: "calc(100vh - 156px)", /* 64px navbar + 92px player area */
+        marginTop: "64px",             /* push below fixed navbar */
+        overflow: "hidden",
+        padding: "0 16px",
+        boxSizing: "border-box",
       }}
     >
       <video
         ref={videoRef}
         autoPlay
         playsInline
-        width="640"
-        height="480"
         style={{
+          width: "auto",
+          maxWidth: "100%",
+          maxHeight: "calc(100vh - 320px)", /* leave room for label + button + gaps */
           borderRadius: "12px",
-          border: "2px solid #ccc",
+          border: "2px solid #444",
+          display: "block",
         }}
       />
 
       <div
         style={{
-          marginTop: "15px",
-          fontSize: "40px",
-        }}
-      >
-        {emoji}
-      </div>
-
-      <div
-        style={{
-          fontSize: "24px",
+          marginTop: "14px",
+          fontSize: "20px",
           fontWeight: "bold",
-          marginTop: "8px",
+          color: "#fff",
+          textTransform: "capitalize",
+          minHeight: "28px",
         }}
       >
         {expression}
       </div>
 
       <button
-        onClick={()=>{detectFace(videoRef,faceLandmarkerRef,setExpression,setEmoji)}}
+        onClick={handleDetect}
         style={{
-          marginTop: "20px",
-          padding: "10px 20px",
+          marginTop: "14px",
+          padding: "10px 32px",
           fontSize: "16px",
           borderRadius: "8px",
-          backgroundColor: "#007BFF",
+          backgroundColor: "#ff7a1a",
           color: "#fff",
           border: "none",
           cursor: "pointer",
-          transform: "scale(1.1)",
+          minWidth: "200px",
+          maxWidth: "40%",
+          fontWeight: "600",
         }}
       >
         Detect Expression

@@ -49,18 +49,48 @@ async function songUpload(req,res){
     })
 }
 
-async function getSong(req,res){
-    const {mood} = req.query
+async function getSong(req, res) {
+    const { mood } = req.query;
 
-    const song = await songModel.findOne({
-        mood
-    })
+    const songs = await songModel.find({ mood });
 
-    res.status(201).json({
-        message:"song fetched successfully",
-        song
-    })
+    if (songs.length === 0) {
+        return res.status(404).json({
+            message: "No song found",
+        });
+    }
+
+    const randomIndex = Math.floor(Math.random() * songs.length);
+
+    const randomSong = songs[randomIndex];
+
+    res.status(200).json({
+        message: "song fetched successfully",
+        song: randomSong,
+    });
 }
+
+// For randomized song selection.
+
+// async function getSong(req, res) {
+//     const mood = req.query.mood;
+
+//     const song = await Song.aggregate([
+//         { $match: { mood } },
+//         { $sample: { size: 1 } },
+//     ]);
+
+//     if (song.length === 0) {
+//         return res.status(404).json({
+//             message: "No song found",
+//         });
+//     }
+
+//     res.json({
+//         message: "song fetched successfully",
+//         song
+//     });
+// }
 
 module.exports = {
     songUpload,

@@ -4,15 +4,15 @@ import { Navigate } from "react-router"
 
 const Protected = ({children}) => {
 
-  const { user,loading} = useAuth();
+  const { user, loading} = useAuth();
 
 
   if(loading){
-    return <h1>Loading</h1>
+    return null; // stay blank while checking auth, no flash
   }
 
    if(!user){
-    return <Navigate to="/login" />
+    return <Navigate to="/" />
    }
 
   return children

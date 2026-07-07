@@ -5,6 +5,7 @@ import {useAuth} from '../hooks/useAuth'
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import {Link} from 'react-router';
+import Navbar from '../../shared/components/Navbar';
 
 const Login = () => {
   
@@ -17,11 +18,12 @@ const Login = () => {
   async function handleSubmit(e){
       e.preventDefault();
       await handleLogin({email,password})
-      usenavigate('/')
+      usenavigate('/app')
   }
 
   return (
     <div>
+       <Navbar />
        <main className="login-page">
         <div className="form-container">
             <h1>Login</h1>

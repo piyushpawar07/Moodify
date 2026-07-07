@@ -5,6 +5,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import {Link} from 'react-router';
+import Navbar from '../../shared/components/Navbar';
 
 const Register = () => {
   const { handleRegister } = useAuth();
@@ -24,11 +25,12 @@ const Register = () => {
       password,
     });
 
-    navigate("/");
+    navigate("/app");
   }
 
   return (
     <div>
+      <Navbar />
       <main className="register-page">
         <div className="form-container">
           <h1>Register</h1>

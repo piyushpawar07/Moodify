@@ -6,8 +6,8 @@ const client = new ImageKit({
 
 async function uploadFile({buffer,fileName,folder = ""}){
 
-  const file = await client.files.upload({
-     file: await ImageKit.toFile(buffer),
+  const file = client.files.upload({
+     file: await ImageKit.toFile(Buffer.from(buffer)),
      fileName : fileName,
      folder
   })

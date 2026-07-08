@@ -1,31 +1,30 @@
-// const axios = require('axios');
 import axios from 'axios'
 
 const api = axios.create({
-    baseURL:"http://localhost:5000",
+    baseURL: import.meta.env.VITE_API_URL,
     withCredentials:true
 })
 
 export async function register({username,email,password}){
-    const response = await api.post("/api/auth/register",{
+    const response = await api.post("/auth/register",{
         username,email,password
     })
     return response.data
 }
 
 export async function login({username,email,password}){
-    const response = await api.post("/api/auth/login",{
+    const response = await api.post("/auth/login",{
         username,email,password
     })
     return response.data
 }
 
 export async function getMe(){
-    const response = await api.get("/api/auth/getMe")
+    const response = await api.get("/auth/getMe")
     return response.data
 }
 
 export async function logout(){
-    const response = await api.get("/api/auth/logout")
+    const response = await api.get("/auth/logout")
     return response.data
 }

@@ -3,27 +3,46 @@ import {
   FilesetResolver,
 } from "@mediapipe/tasks-vision";
 
-export const initializeFaceLandmarker = async (faceLandmarkerRef) => {
-  try {
-    if (faceLandmarkerRef.current) return;
-    
-    const vision = await FilesetResolver.forVisionTasks(
-      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
-    );
+// Must match the installed @mediapipe/tasks-vision version. "@latest" can load
+// a WASM runtime that is incompatible with the bundled JS and breaks init.
+const MEDIAPIPE_WASM_URL =
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
 
-    faceLandmarkerRef.current =
-      await FaceLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-        },
-        outputFaceBlendshapes: true,
-        runningMode: "VIDEO",
-        numFaces: 1,
+const MODEL_URL =
+  "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+// Shared across mounts so StrictMode / remounts don't create duplicate models
+let faceLandmarkerPromise = null;
+
+const createFaceLandmarker = async (delegate) => {
+  const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
+
+  return FaceLandmarker.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath: MODEL_URL,
+      delegate,
+    },
+    outputFaceBlendshapes: true,
+    runningMode: "VIDEO",
+    numFaces: 1,
+  });
+};
+
+export const initializeFaceLandmarker = async (faceLandmarkerRef) => {
+  if (faceLandmarkerRef.current) return faceLandmarkerRef.current;
+
+  if (!faceLandmarkerPromise) {
+    // Try GPU first, fall back to CPU on machines without WebGL support
+    faceLandmarkerPromise = createFaceLandmarker("GPU")
+      .catch(() => createFaceLandmarker("CPU"))
+      .catch((error) => {
+        faceLandmarkerPromise = null; // allow a retry later
+        throw error;
       });
-  } catch (error) {
-    console.error(error);
   }
+
+  faceLandmarkerRef.current = await faceLandmarkerPromise;
+  return faceLandmarkerRef.current;
 };
 
 export const startCamera = async (videoRef) => {
@@ -52,6 +71,7 @@ export const startCamera = async (videoRef) => {
     }
   } catch (error) {
     console.error("Error accessing camera:", error);
+    throw error;
   }
 };
 
@@ -61,9 +81,30 @@ export const detectFace = async (
   setExpression
 ) => {
   const video = videoRef.current;
-  const faceLandmarker = faceLandmarkerRef.current;
 
-  if (!video || !faceLandmarker) return null;
+  if (!video || !video.srcObject) {
+    setExpression("camera not available");
+    return null;
+  }
+
+  // Video must have a decoded frame before MediaPipe can read it
+  if (video.readyState < 2 || !video.videoWidth) {
+    setExpression("camera is starting, try again");
+    return null;
+  }
+
+  let faceLandmarker = faceLandmarkerRef.current;
+
+  if (!faceLandmarker) {
+    setExpression("loading model...");
+    try {
+      faceLandmarker = await initializeFaceLandmarker(faceLandmarkerRef);
+    } catch (error) {
+      console.error("Failed to load face model:", error);
+      setExpression("failed to load face model");
+      return null;
+    }
+  }
 
   const results = faceLandmarker.detectForVideo(
     video,

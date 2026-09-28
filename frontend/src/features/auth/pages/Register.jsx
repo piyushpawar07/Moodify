@@ -13,19 +13,29 @@ const Register = () => {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    await handleRegister({
-      username,
-      email,
-      password,
-    });
+    setError("");
 
-    navigate("/app");
+    try {
+      await handleRegister({
+        username,
+        email,
+        password,
+      });
+      navigate("/app");
+    } catch (err) {
+      setError(
+        err.response?.data?.Message ||
+          err.response?.data?.message ||
+          (err.response ? "Something went wrong, please try again" : "Cannot reach the server, please try again")
+      );
+    }
   }
 
   return (
@@ -63,6 +73,7 @@ const Register = () => {
               placeholder="Enter your password"
             />
 
+            {error && <p className="auth-error" style={{color:"#ff5c5c", margin:"0 0 12px"}}>{error}</p>}
             <button type="submit">Register</button>
 
             <p className="auth-switch">

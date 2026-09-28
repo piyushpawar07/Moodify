@@ -1,6 +1,6 @@
 const authModel = require('../models/auth.model');
 const blacklistModel = require('../models/blacklist.model');
-jwt = require('jsonwebtoken');
+const jwt = require('jsonwebtoken');
 const redis = require('../config/cache');
 
 async function authUser(req,res,next){

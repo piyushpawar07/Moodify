@@ -8,10 +8,12 @@ export const useSong = () => {
 
     async function handleGetSong({mood}){
         setloading(true)
-        const data = await getSong({mood})
-        console.log("Fetched Song:", data.song);
-        setsong(data.song)
-        setloading(false)
+        try {
+            const data = await getSong({mood})
+            setsong(data.song)
+        } finally {
+            setloading(false)
+        }
     }
 
     return ({song,setsong,loading,handleGetSong})

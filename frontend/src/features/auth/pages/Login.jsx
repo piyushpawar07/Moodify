@@ -12,13 +12,23 @@ const Login = () => {
   const {handleLogin} = useAuth();
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [error, setError] = useState("");
   const usenavigate = useNavigate();
 
 
   async function handleSubmit(e){
       e.preventDefault();
-      await handleLogin({email,password})
-      usenavigate('/app')
+      setError("")
+      try {
+        await handleLogin({email,password})
+        usenavigate('/app')
+      } catch (err) {
+        setError(
+          err.response?.data?.Message ||
+            err.response?.data?.message ||
+            (err.response ? "Something went wrong, please try again" : "Cannot reach the server, please try again")
+        );
+      }
   }
 
   return (
@@ -44,6 +54,7 @@ const Login = () => {
                        name="password"
                        placeholder="Enter your password"
                     />
+                {error && <p className="auth-error" style={{color:"#ff5c5c", margin:"0 0 12px"}}>{error}</p>}
                 <button>Login</button>
                 <p className="auth-switch">
                     Don't have an account? <Link style={{color:"red"}} to="/register">Register</Link>

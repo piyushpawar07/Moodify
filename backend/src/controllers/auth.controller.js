@@ -1,9 +1,19 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const authModel = require('../models/auth.model');
-const { getMaxListeners } = require('../app');
 const blacklistmodel = require('../models/blacklist.model');
 const redis = require('../config/cache')
+
+// Frontend and API may live on different sites (localhost -> onrender.com),
+// so in production the cookie must be SameSite=None + Secure to be sent back.
+// Render sets RENDER=true automatically, so this works even without NODE_ENV.
+const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
+    maxAge: 24 * 60 * 60 * 1000
+};
 
 async function authRegister(req,res){
     const {username,email,password} = req.body;
@@ -39,7 +49,7 @@ async function authRegister(req,res){
         expiresIn: '1d'
     });
    
-    res.cookie('token', token);
+    res.cookie('token', token, cookieOptions);
 
     res.status(201).json({
         Message : "User registered successfully",
@@ -80,12 +90,7 @@ async function authLogin(req,res){
             expiresIn: '1d'
         });
 
-    res.cookie('token', token, {
-        httpOnly: true, 
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 24 * 60 * 60 * 1000
-    });
+    res.cookie('token', token, cookieOptions);
 
     res.status(200).json({
         Message : "User logged in successfully",
@@ -123,7 +128,7 @@ async function logout(req,res){
             message:"User is not logged in"
         })
     }
-    res.clearCookie('token');
+    res.clearCookie('token', { ...cookieOptions, maxAge: undefined });
 
     // token is blacklisted in redis instead of mongodb
         // const blacklistedToken = new blacklistmodel({token: token});

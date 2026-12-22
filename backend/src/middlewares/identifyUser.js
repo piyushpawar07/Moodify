@@ -13,7 +13,7 @@ async function authUser(req,res,next){
 
     //Checking token blacklist in redis instead of DB
     // blacklistModel.findOne({
-    //     token: token
+    //     token: token____
     // })
     const isTokenBlacklisted = await redis.get(token)
 
